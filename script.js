@@ -1,16 +1,52 @@
-const cardsNum = document.querySelectorAll('.slot').length;
-const cardAssigned = document.getElementById('card-assigned');
-const board = document.getElementById('board');
-const btnRematch = document.getElementById('btn-rematch');
-const btnMode = document.getElementById('btn-mode');
+(function bootstrap(root, factory) {
+  const game = factory();
 
-const getRand = limit => Math.round(Math.random() * limit);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = game;
+  }
 
-cardAssigned.className = 'card card--assigned card-' + getRand(cardsNum);
+  if (root.document) {
+    const start = () => game.initialize(root.document);
+    if (root.document.readyState === 'loading') {
+      root.document.addEventListener('DOMContentLoaded', start, { once: true });
+    } else {
+      start();
+    }
+  }
+}(typeof globalThis !== 'undefined' ? globalThis : this, function createGame() {
+  function randomCardIndex(cardCount, random = Math.random) {
+    if (!Number.isInteger(cardCount) || cardCount < 1) {
+      throw new RangeError('cardCount must be a positive integer');
+    }
 
-btnRematch.onclick = () => {
-  cardAssigned.className = 'card card--assigned card-' + getRand(cardsNum);
-};
+    return Math.floor(random() * cardCount);
+  }
 
-btnMode.onclick = () => { board.classList.toggle('special') };
+  function initialize(document) {
+    const slots = document.querySelectorAll('.slot');
+    const assignedCard = document.getElementById('card-assigned');
+    const board = document.getElementById('board');
+    const rematchButton = document.getElementById('btn-rematch');
+    const modeControl = document.getElementById('btn-mode');
 
+    if (!assignedCard || !board || !rematchButton || slots.length === 0) {
+      throw new Error('The game board is incomplete');
+    }
+
+    const assignCard = () => {
+      const index = randomCardIndex(slots.length);
+      assignedCard.className = `card card--assigned card-${index}`;
+    };
+
+    assignCard();
+    rematchButton.addEventListener('click', assignCard);
+
+    if (modeControl) {
+      modeControl.addEventListener('change', () => {
+        board.classList.toggle('special', modeControl.checked);
+      });
+    }
+  }
+
+  return { initialize, randomCardIndex };
+}));

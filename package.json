@@ -1,0 +1,12 @@
+{
+  "name": "guess-who-browser-game",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A dependency-free browser implementation of Guess Who.",
+  "scripts": {
+    "test": "node --test script.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
